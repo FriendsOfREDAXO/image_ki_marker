@@ -1,0 +1,40 @@
+package: image_ki_marker
+version: '1.2.0'
+author: 'getaweb'
+supportpage: ''
+
+requires:
+    redaxo: '^5.15.0'
+    php:
+        version: '>=8.1'
+        extensions: [gd]
+    packages:
+        mediapool: '^2.0'
+        metainfo: '^2.0'
+        media_manager: '^2.0'
+
+page:
+    title: 'translate:image_ki_marker_title'
+    icon: rex-icon fa-flag
+    perm: admin
+    subpages:
+        overview:
+            title: 'translate:image_ki_marker_overview'
+            icon: rex-icon fa-th-list
+        settings:
+            title: 'translate:image_ki_marker_settings'
+            icon: rex-icon fa-sliders
+        maintenance:
+            title: 'translate:image_ki_marker_maintenance'
+            icon: rex-icon fa-wrench
+        help:
+            title: 'translate:image_ki_marker_help'
+            icon: rex-icon fa-book
+            subPath: README.md
+            itemClass: pull-right
+
+default_config:
+    position: bottom-right
+    opacity: 80
+    scheme: light
+    size: normal
