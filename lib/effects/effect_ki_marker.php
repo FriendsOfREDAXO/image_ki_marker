@@ -18,10 +18,6 @@ class rex_effect_ki_marker extends rex_effect_abstract
         $img = $this->media->getImage();
         $w = imagesx($img);
         $h = imagesy($img);
-        if ($w < 320 || $h < 160) {
-            return; // Vorschaubilder bleiben unverändert
-        }
-
         $font = self::findFont();
         if (null === $font) {
             return;
@@ -37,6 +33,15 @@ class rex_effect_ki_marker extends rex_effect_abstract
         $box = imagettfbbox($size, 0, $font, $label);
         if (false === $box) {
             return;
+        }
+        // Sehr kleine Bilder (z. B. Vorschaubilder): Schrift verkleinern, bis der Hinweis höchstens die Bildbreite einnimmt
+        $fullW = (max($box[2], $box[4]) - min($box[0], $box[6])) + 2 * $size;
+        if ($fullW > $w) {
+            $size = max(3.0, $size * $w / $fullW);
+            $box = imagettfbbox($size, 0, $font, $label);
+            if (false === $box) {
+                return;
+            }
         }
         $textW = (int) (max($box[2], $box[4]) - min($box[0], $box[6]));
         $textH = (int) (max($box[1], $box[3]) - min($box[5], $box[7]));

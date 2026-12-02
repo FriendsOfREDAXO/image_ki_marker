@@ -15,7 +15,7 @@ Kennzeichnet Bilder im Medienpool, die mit KI erstellt oder verändert wurden �
 
 - **Hinweis im Bild:** Der Media Manager baut den Text in jede ausgelieferte Bildgröße ein (Effekt `ki_marker`). Er ist Teil des Bildes, kann also nicht von Bannern oder Cookie-Hinweisen verdeckt werden und bleibt beim Herunterladen des ausgelieferten Bildes erhalten.
 - **Immer zuletzt:** Der Effekt wird ans Ende der Effektkette **jedes** Medientyps gehängt, auch bei Typen ohne eigene Effekte. Er greift also nach Zuschnitt (z. B. Fokuspunkt), Skalierung und Formatwechsel und kennt die Größe des fertigen Bildes.
-- **Größe:** richtet sich nach der Breite des fertigen Bildes und ist so gewählt, dass der Hinweis auf dem Bildschirm überall etwa gleich groß ist (wie das ©-Badge). Bilder unter 320 × 160 px und Backend-Vorschauen bleiben unverändert.
+- **Größe:** richtet sich nach der Breite des fertigen Bildes und ist so gewählt, dass der Hinweis auf dem Bildschirm überall etwa gleich groß ist (wie das ©-Badge). Es gibt keine Ausnahmen: Jedes gekennzeichnete Bild, das durch einen Medientyp läuft (auch kleine Bilder und Backend-Vorschauen), bekommt den Hinweis; bei sehr kleinen Bildern wird die Schrift verkleinert, damit der Hinweis in die Bildbreite passt.
 - **Alt-Text:** Beim Speichern im Medienpool wird die Beschreibung (`med_description`) um „ – <Hinweis>“ ergänzt, bei geänderter Auswahl ersetzt und bei „Nicht notwendig“ wieder bereinigt.
 - **Cache:** Beim Speichern wird der Media-Manager-Cache der Datei geleert.
 

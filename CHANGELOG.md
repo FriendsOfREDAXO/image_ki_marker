@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.1] - 2026-12-02
+
+### Geändert
+- Keine Ausnahmen mehr: Auch Bilder unter 320 × 160 px und alle Medientypen (auch Backend-Vorschauen wie rex_*, focuspoint_media_detail, mediaplace_thumb, consent_manager_thumbnail) bekommen den Hinweis.
+- Sehr kleine Bilder: Schrift wird verkleinert, damit der Hinweis in die Bildbreite passt.
+
 ## [1.2.0] - 2026-12-01
 
 ### Neu

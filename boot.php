@@ -21,17 +21,13 @@ rex_extension::register('MEDIA_MANAGER_INIT', static function (rex_extension_poi
     $currentFile = (string) $ep->getParam('file');
 });
 
-// Label an jeden Medientyp anhängen, wenn das Bild gekennzeichnet ist (nicht an Backend-Vorschauen).
+// Label an jeden Medientyp anhängen, wenn das Bild gekennzeichnet ist.
 // Der Handler läuft mit LATE nach allen anderen Filterset-Handlern und hängt den Effekt ans Ende der Kette: das Label wird also
 // NACH allen Effekten des Medientyps gezeichnet (Zuschnitt, Skalierung, Formatwechsel …) und greift bei jedem Medientyp.
 // (Die Registrierung muss hier direkt erfolgen: der Media Manager liefert Bilder schon bei PACKAGES_INCLUDED aus.)
 rex_extension::register('MEDIA_MANAGER_FILTERSET', static function (rex_extension_point $ep) use (&$currentFile) {
     $set = $ep->getSubject();
-    $type = (string) $ep->getParam('rex_media_type');
     if ('' === $currentFile || !is_array($set)) {
-        return $set;
-    }
-    if (str_starts_with($type, 'rex_') || in_array($type, ['focuspoint_media_detail', 'mediaplace_thumb', 'consent_manager_thumbnail'], true)) {
         return $set;
     }
     $label = Marker::label(Marker::statusOf($currentFile));
