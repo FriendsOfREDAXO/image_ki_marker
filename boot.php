@@ -4,7 +4,7 @@
  * image_ki_marker – KI-Kennzeichnung für Bilder im Medienpool.
  *  1. Medienpool-Feld „KI-Kennzeichnung“ (install.php).
  *  2. Ist ein Bild gekennzeichnet, baut der Media Manager das Label in jede ausgelieferte Bildgröße ein (Effekt ki_marker).
- *  3. Beim Speichern im Medienpool wird der Alt-Text (Feld med_description) um den Label-Text ergänzt.
+ *  3. Beim Speichern im Medienpool wird der Alt-Text (Feld laut Einstellung, sonst med_alt oder med_description) um den Label-Text ergänzt.
  */
 
 use FriendsOfRedaxo\ImageKiMarker\Marker;
@@ -41,25 +41,29 @@ rex_extension::register('MEDIA_MANAGER_FILTERSET', static function (rex_extensio
     return $set;
 }, rex_extension::LATE);
 
-// Beim Speichern: Alt-Text anpassen und zwischengespeicherte Bilder verwerfen
+// Beim Speichern: Alt-Text anpassen und zwischengespeicherte Bilder verwerfen.
+// Alt-Text-Feld laut Einstellung (Marker::altField()); fehlt es, wird nur der Cache geleert. Dekorative Bilder behalten einen leeren Alt-Text.
 $sync = static function (rex_extension_point $ep) {
     $filename = (string) $ep->getParam('filename');
     if ('' === $filename) {
         return;
     }
-    $rows = rex_sql::factory()->getArray('SELECT id, med_description, `' . Marker::FIELD . '` AS s FROM ' . rex::getTable('media') . ' WHERE filename = ? LIMIT 1', [$filename]);
-    if (!$rows) {
-        return;
-    }
-    $status = isset(Marker::LABELS[(string) $rows[0]['s']]) ? (string) $rows[0]['s'] : 'none';
-    $old = (string) $rows[0]['med_description'];
-    $new = Marker::altWith($old, $status);
-    if ($new !== $old) {
-        $u = rex_sql::factory();
-        $u->setTable(rex::getTable('media'));
-        $u->setWhere(['id' => (int) $rows[0]['id']]);
-        $u->setValue('med_description', $new);
-        $u->update();
+    $alt = Marker::altField();
+    if (null !== $alt && Marker::hasColumn(Marker::FIELD)) {
+        $decorative = Marker::hasColumn(Marker::DECORATIVE_FIELD) ? ', `' . Marker::DECORATIVE_FIELD . '`' : '';
+        $rows = rex_sql::factory()->getArray('SELECT id, `' . $alt . '` AS alt, `' . Marker::FIELD . '` AS s' . $decorative . ' FROM ' . rex::getTable('media') . ' WHERE filename = ? LIMIT 1', [$filename]);
+        if ($rows) {
+            $status = isset(Marker::LABELS[(string) $rows[0]['s']]) && !Marker::isDecorative($rows[0]) ? (string) $rows[0]['s'] : 'none';
+            $old = (string) $rows[0]['alt'];
+            $new = Marker::altWith($old, $status);
+            if ($new !== $old) {
+                $u = rex_sql::factory();
+                $u->setTable(rex::getTable('media'));
+                $u->setWhere(['id' => (int) $rows[0]['id']]);
+                $u->setValue($alt, $new);
+                $u->update();
+            }
+        }
     }
     rex_media_manager::deleteCache($filename);
 };

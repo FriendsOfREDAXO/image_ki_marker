@@ -6,6 +6,13 @@
 
 use FriendsOfRedaxo\ImageKiMarker\Marker;
 
+// Ohne das Feld der Kennzeichnung (z. B. in der Metainfo gelöscht) gibt es nichts anzuzeigen
+if (!Marker::hasColumn(Marker::FIELD)) {
+    echo rex_view::error(Marker::msg('ov_no_field', Marker::FIELD));
+    return;
+}
+
+$altField = Marker::altField();
 $stats = Marker::stats();
 $images = max(1, $stats['images']);
 // Anteil in Prozent; ein einzelnes Bild unter Tausenden soll nicht als „0 %“ erscheinen
@@ -18,6 +25,10 @@ $bannerTitle = Marker::msg('ov_banner_title', (string) $stats['marked'], (string
 $bannerText = $ok
     ? ($stats['marked'] > 0 ? Marker::msg('ov_banner_ok') : Marker::msg('ov_banner_none'))
     : Marker::msg('ov_banner_missing', (string) $missing);
+if (null === $altField) {
+    $ok = $ok && 0 === $stats['marked'];
+    $bannerText = Marker::msg('ov_banner_no_alt_field');
+}
 
 $tile = static function (string $icon, string $color, string $title, int $count, string $sub, int $percent, string $link = '') use ($images): string {
     $shown = $count > 0 && $count * 100 < $images ? '< 1' : (string) $percent;
@@ -70,7 +81,8 @@ $buttons .= '</div>';
 $where = '' === $filter
     ? '`' . Marker::FIELD . '` IN (\'background\', \'partial\', \'full\')'
     : '`' . Marker::FIELD . '` = ' . rex_sql::factory()->escape($filter);
-$list = rex_list::factory('SELECT id, category_id, filename, title, `' . Marker::FIELD . '` AS ki, med_description, updatedate FROM ' . rex::getTable('media') . ' WHERE filetype LIKE \'image/%\' AND ' . $where . ' ORDER BY updatedate DESC', 25, 'image_ki_marker_list');
+$altSelect = null === $altField ? '' : ', `' . $altField . '` AS alt' . (Marker::hasColumn(Marker::DECORATIVE_FIELD) ? ', `' . Marker::DECORATIVE_FIELD . '`' : '');
+$list = rex_list::factory('SELECT id, category_id, filename, title, `' . Marker::FIELD . '` AS ki' . $altSelect . ', updatedate FROM ' . rex::getTable('media') . ' WHERE filetype LIKE \'image/%\' AND ' . $where . ' ORDER BY updatedate DESC', 25, 'image_ki_marker_list');
 $list->addTableAttribute('class', 'table-striped table-hover');
 $list->setNoRowsMessage(Marker::msg('ov_no_rows'));
 $list->removeColumn('id');
@@ -106,11 +118,20 @@ $list->setColumnFormat('ki', 'custom', static function ($params) {
     }
     return $out;
 });
-$list->setColumnLabel('med_description', Marker::msg('ov_col_alt'));
-$list->setColumnFormat('med_description', 'custom', static function ($params) {
-    $t = (string) $params['list']->getValue('med_description');
-    return '' === $t ? '<span class="text-danger">' . Marker::msg('ov_missing') . '</span>' : rex_escape($t);
-});
+if (null !== $altField) {
+    if (Marker::hasColumn(Marker::DECORATIVE_FIELD)) {
+        $list->removeColumn(Marker::DECORATIVE_FIELD);
+    }
+    $list->setColumnLabel('alt', Marker::msg('ov_col_alt_field', $altField));
+    $list->setColumnFormat('alt', 'custom', static function ($params) {
+        $l = $params['list'];
+        if (Marker::hasColumn(Marker::DECORATIVE_FIELD) && Marker::isDecorative([Marker::DECORATIVE_FIELD => $l->getValue(Marker::DECORATIVE_FIELD)])) {
+            return '<span class="text-muted">' . Marker::msg('ov_decorative') . '</span>';
+        }
+        $t = (string) $l->getValue('alt');
+        return '' === $t ? '<span class="text-danger">' . Marker::msg('ov_missing') . '</span>' : rex_escape($t);
+    });
+}
 $list->setColumnLabel('updatedate', Marker::msg('ov_col_changed'));
 $list->setColumnFormat('updatedate', 'custom', static fn ($params) => rex_escape(rex_formatter::intlDateTime(strtotime((string) $params['list']->getValue('updatedate')), IntlDateFormatter::SHORT)));
 $list->setColumnSortable('filename');

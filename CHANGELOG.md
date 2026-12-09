@@ -4,13 +4,18 @@ Alle wichtigen Änderungen am AddOn. Neueste Version zuerst.
 
 ## [1.2.5] - 2026-12-09
 
+### Neu
+- **Alt-Text-Feld wählbar** (Einstellungen): Der Hinweis wird in das gewählte Medienpool-Textfeld übernommen. Ohne Auswahl wird `med_alt` genommen, falls vorhanden, sonst `med_description`. Bestehende Installationen behalten beim Update `med_description`.
+- **Dekorative Bilder** (`med_alt_decorative`, z. B. von MediaPlace): Der Hinweis kommt nicht in den Alt-Text, eine dekorative Kennzeichnung bleibt respektiert. In der Übersicht steht „dekorativ“ statt „fehlt“.
+
 ### Behoben
+- **Fehlende Felder führten zu SQL-Fehlern:** `med_description` ist kein festes Feld des Medienpools, sondern ein Standardfeld der Metainfo und fehlt auf manchen Installationen. Dann scheiterte jedes Hochladen und Speichern im Medienpool, und die Übersicht brach ab. Alle Zugriffe prüfen jetzt, ob die Spalten vorhanden sind. Fehlt das Alt-Text-Feld, wird der Hinweis nur ins Bild eingezeichnet, und die Übersicht weist darauf hin. Fehlt `med_ki_status`, werden Bilder unverändert ausgeliefert, und die Übersicht bittet um Neuinstallation.
 - **SVG-Bilder wurden nicht mehr ausgeliefert**, sobald sie gekennzeichnet waren: Der Media Manager antwortete mit 404, auch in Medientypen, die SVGs sonst unverändert durchreichen. Der Hinweis wird jetzt nur in Rasterformate eingezeichnet, die GD verarbeiten kann (JPEG, PNG, GIF, WebP, AVIF, BMP). Andere Formate werden unverändert ausgeliefert; der Alt-Text bekommt den Hinweis weiterhin.
 - Übersicht: Ein einzelnes gekennzeichnetes Bild unter Tausenden erschien als „0 % der Bilder“. Jetzt steht dort „< 1 %“.
 - Einstellungen: Fehlte die Größe im Formular, wurde „Klein“ statt des Standards „Normal“ gespeichert.
 
 ### Geändert
-- Übersicht: Die Zahlen kommen aus einer einzigen Abfrage statt aus drei Abfragen und einer Schleife. „Ohne Alt-Text“ zählt jetzt wie die übrigen Zahlen nur Bilder.
+- Übersicht: Die Zahlen kommen aus einer einzigen Abfrage statt aus drei Abfragen und einer Schleife. „Ohne Alt-Text“ zählt jetzt wie die übrigen Zahlen nur Bilder und nutzt das gewählte Alt-Text-Feld. Die Spalte nennt das Feld.
 - Übersicht: Gekennzeichnete Dateien, in die kein Hinweis eingezeichnet werden kann (z. B. SVG), sind in der Liste markiert („nur im Alt-Text“).
 
 ## [1.2.4] - 2026-12-09
