@@ -22,7 +22,12 @@ if (rex_post('save', 'bool')) {
         $customBg = Marker::normalizeHex(rex_post('custom_bg', 'string', ''));
         $customFg = Marker::normalizeHex(rex_post('custom_fg', 'string', ''));
         $error = '';
-        if ('custom' === $scheme) {
+        // Alt-Text-Feld: leer = automatisch, sonst nur ein vorhandenes Textfeld
+        $altField = rex_post('alt_field', 'string', '');
+        if ('' !== $altField && !isset(Marker::altFieldChoices()[$altField])) {
+            $error = Marker::msg('st_err_alt_field');
+        }
+        if ('' === $error && 'custom' === $scheme) {
             if (null === $customBg || null === $customFg) {
                 $error = Marker::msg('st_err_hex');
             } elseif (Marker::contrast($customBg, $customFg) < Marker::MIN_CONTRAST) {
@@ -36,6 +41,7 @@ if (rex_post('save', 'bool')) {
             $addon->setConfig('position', isset(Marker::POSITIONS[$pos]) ? $pos : 'bottom-right');
             $addon->setConfig('opacity', max(30, min(100, rex_post('opacity', 'int', 80))));
             $addon->setConfig('scheme', $scheme);
+            $addon->setConfig('alt_field', $altField);
             if (null !== $customBg && null !== $customFg) {
                 $addon->setConfig('custom_bg', $customBg);
                 $addon->setConfig('custom_fg', $customFg);
@@ -95,6 +101,17 @@ $rows = $row('fa-arrows', 'blue', Marker::msg('st_position'), Marker::msg('st_po
         $seg('size', $esc(Marker::translated('size', Marker::SIZES)), Marker::size()))
     . $row('fa-tint', 'orange', Marker::msg('st_opacity'), Marker::msg('st_opacity_text'),
         '<div class="ikm-range"><input type="range" min="30" max="100" step="5" id="ki-opacity" name="opacity" value="' . Marker::opacity() . '"><output id="ki-opacity-out">' . Marker::opacity() . ' %</output></div>');
+
+// Alt-Text-Feld: „Automatisch“ zeigt, welches Feld dann genommen wird
+$altChoices = Marker::altFieldChoices();
+$altCurrent = (string) $addon->getConfig('alt_field', '');
+$altAuto = isset($altChoices['med_alt']) ? 'med_alt' : (isset($altChoices['med_description']) ? 'med_description' : '');
+$altOptions = '<option value="">' . rex_escape('' !== $altAuto ? Marker::msg('st_alt_field_auto', $altAuto) : Marker::msg('st_alt_field_none')) . '</option>';
+foreach ($altChoices as $name => $title) {
+    $altOptions .= '<option value="' . rex_escape($name) . '"' . ($name === $altCurrent ? ' selected' : '') . '>' . rex_escape($name . ('' !== $title && $title !== $name ? ' – ' . $title : '')) . '</option>';
+}
+$rows .= $row('fa-font', 'red', Marker::msg('st_alt_field'), Marker::msg('st_alt_field_text'),
+    '<select class="form-control" name="alt_field" id="ikm-alt-field">' . $altOptions . '</select>');
 
 $content = '<style>
 .ikm-intro{display:flex;align-items:center;gap:14px;margin-bottom:18px}.ikm-intro .ikm-icon{width:44px;height:44px;font-size:20px}

@@ -39,6 +39,7 @@ Die Vorschau oben zeigt jede Änderung sofort.
 - **Farben:** Weiße Fläche mit schwarzer Schrift, schwarze Fläche mit weißer Schrift oder **Eigene Farben**.
 - **Größe:** Klein, Normal oder Groß.
 - **Deckkraft der Fläche:** 30 bis 100 %. Unter 60 % kann die Lesbarkeit je nach Bild leiden.
+- **Alt-Text-Feld:** Medienpool-Feld, in das der Hinweis als Text übernommen wird. „Automatisch“ nimmt `med_alt`, falls vorhanden (z. B. von MediaPlace), sonst `med_description`. Zur Auswahl stehen alle Text- und Textarea-Felder der Metainfo für Medien. Gibt es kein passendes Feld, wird der Hinweis nur ins Bild eingezeichnet; die Übersicht weist darauf hin. Bilder, die als dekorativ gekennzeichnet sind (`med_alt_decorative`), bekommen keinen Hinweis im Alt-Text.
 
 Beim Speichern werden die Bild-Adressen der gekennzeichneten Bilder erneuert, damit die Änderung sofort überall sichtbar ist.
 
@@ -76,7 +77,7 @@ Der Knopf **Bild-URLs erneuern (Buster)** setzt das Änderungsdatum aller gekenn
 ## Für Entwickler
 
 - Effekt `rex_effect_ki_marker`, angehängt über den Extension Point `MEDIA_MANAGER_FILTERSET` (LATE) ans Ende der Effektkette jedes Medientyps. Er greift also nach Zuschnitt, Skalierung und Formatwechsel und kennt die Größe des fertigen Bildes.
-- Alt-Text und Cache: Extension Points `MEDIA_ADDED` und `MEDIA_UPDATED`.
+- Alt-Text und Cache: Extension Points `MEDIA_ADDED` und `MEDIA_UPDATED`. Feld über `Marker::altField()` (Einstellung, sonst `med_alt`, sonst `med_description`, sonst `null`). Alle Zugriffe auf Spalten der Medientabelle prüfen vorher `Marker::hasColumn()`.
 - Hilfsklasse `FriendsOfRedaxo\ImageKiMarker\Marker`: Status, Texte, Alt-Text, Statistik, Farben und Kontrast (`contrast()`, `normalizeHex()`), `renewBusters()`.
 - Der Ordner lässt sich unverändert in ein anderes AddOn übernehmen (Namespace `FriendsOfRedaxo\ImageKiMarker`).
 

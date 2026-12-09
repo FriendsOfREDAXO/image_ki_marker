@@ -58,10 +58,16 @@ final class Marker
         'normal' => 'Normal',
         'large' => 'Groß',
     ];
+
+    /** Feld, das ein Bild als dekorativ kennzeichnet (z. B. von MediaPlace): dann bleibt der Alt-Text bewusst leer. */
+    public const DECORATIVE_FIELD = 'med_alt_decorative';
     private const SIZE_FACTORS = ['small' => 0.8, 'normal' => 1.0, 'large' => 1.25];
 
     /** Nur für die Seite „Ausgabebeispiel“: erzwingt einen Status, ohne die Datenbank zu ändern. */
     public static ?string $previewStatus = null;
+
+    /** @var array<string, true>|null Spalten der Medientabelle (pro Aufruf zwischengespeichert) */
+    private static ?array $columns = null;
 
     public static function label(string $status): string
     {
@@ -96,6 +102,9 @@ final class Marker
         if (null !== self::$previewStatus) {
             return self::$previewStatus;
         }
+        if (!self::hasColumn(self::FIELD)) {
+            return 'none';
+        }
         $rows = rex_sql::factory()->getArray('SELECT `' . self::FIELD . '` AS s FROM ' . rex::getTable('media') . ' WHERE filename = ? LIMIT 1', [$filename]);
         $s = (string) ($rows[0]['s'] ?? 'none');
         return isset(self::LABELS[$s]) ? $s : 'none';
@@ -122,6 +131,9 @@ final class Marker
     /** Anzahl der gekennzeichneten Bilder (Status ungleich „Nicht notwendig“). */
     public static function countMarked(): int
     {
+        if (!self::hasColumn(self::FIELD)) {
+            return 0;
+        }
         $rows = rex_sql::factory()->getArray('SELECT COUNT(*) AS c FROM ' . rex::getTable('media') . ' WHERE `' . self::FIELD . '` IN (\'background\', \'partial\', \'full\')');
         return (int) ($rows[0]['c'] ?? 0);
     }
@@ -133,6 +145,10 @@ final class Marker
      */
     public static function renewBusters(): int
     {
+        if (!self::hasColumn(self::FIELD)) {
+            rex_media_manager::deleteCache();
+            return 0;
+        }
         $files = array_column(rex_sql::factory()->getArray('SELECT filename FROM ' . rex::getTable('media') . ' WHERE `' . self::FIELD . '` IN (\'background\', \'partial\', \'full\')'), 'filename');
         if ($files) {
             $u = rex_sql::factory();
@@ -238,6 +254,76 @@ final class Marker
         return (int) round(127 * (1 - self::opacity() / 100));
     }
 
+    /** Gibt es diese Spalte in der Medientabelle? */
+    public static function hasColumn(string $name): bool
+    {
+        if (null === self::$columns) {
+            self::$columns = [];
+            foreach (rex_sql::showColumns(rex::getTable('media')) as $column) {
+                self::$columns[(string) $column['name']] = true;
+            }
+        }
+
+        return isset(self::$columns[$name]);
+    }
+
+    /** Spaltenliste neu einlesen (nach dem Anlegen oder Löschen von Feldern). */
+    public static function resetColumns(): void
+    {
+        self::$columns = null;
+    }
+
+    /**
+     * Textfelder der Metainfo für Medien, die als Alt-Text in Frage kommen (Text und Textarea), nur solche mit Spalte.
+     * @return array<string, string> Feldname => Bezeichnung
+     */
+    public static function altFieldChoices(): array
+    {
+        $out = [];
+        $rows = rex_sql::factory()->getArray(
+            'SELECT f.name, f.title FROM ' . rex::getTable('metainfo_field') . ' f JOIN ' . rex::getTable('metainfo_type') . ' t ON t.id = f.type_id'
+            . ' WHERE f.name LIKE ? AND t.label IN (\'text\', \'textarea\') ORDER BY f.priority',
+            ['med\_%'],
+        );
+        foreach ($rows as $r) {
+            $name = (string) $r['name'];
+            if (self::FIELD !== $name && self::hasColumn($name)) {
+                $title = (string) $r['title'];
+                $out[$name] = str_starts_with($title, 'translate:') ? rex_i18n::msg(substr($title, 10)) : $title;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * Feld für den Alt-Text: Einstellung, sonst med_alt, sonst med_description. null, wenn keins davon existiert
+     * (dann wird der Alt-Text nicht angepasst; das Einzeichnen ins Bild funktioniert trotzdem).
+     */
+    public static function altField(): ?string
+    {
+        $configured = (string) rex_addon::get('image_ki_marker')->getConfig('alt_field', '');
+        if ('' !== $configured) {
+            // Eingestelltes Feld fehlt (gelöscht?): nicht stillschweigend in ein anderes Feld schreiben
+            return 1 === preg_match('/^med_\w+$/', $configured) && self::hasColumn($configured) ? $configured : null;
+        }
+        foreach (['med_alt', 'med_description'] as $name) {
+            if (self::hasColumn($name)) {
+                return $name;
+            }
+        }
+
+        return null;
+    }
+
+    /** Ist das Bild als dekorativ gekennzeichnet? Dann bleibt der Alt-Text leer, auch ohne Hinweis. */
+    public static function isDecorative(array $row): bool
+    {
+        $v = trim((string) ($row[self::DECORATIVE_FIELD] ?? ''), '|');
+
+        return '' !== $v && '0' !== $v;
+    }
+
     /**
      * Zahlen für die Übersicht, in einer einzigen Abfrage über alle Bilder des Medienpools.
      * Alles, was keine gültige Kennzeichnung hat (leer, NULL, unbekannt), zählt als „Nicht notwendig“.
@@ -245,13 +331,23 @@ final class Marker
      */
     public static function stats(): array
     {
+        if (!self::hasColumn(self::FIELD)) {
+            $images = (int) (rex_sql::factory()->getArray('SELECT COUNT(*) AS c FROM ' . rex::getTable('media') . ' WHERE filetype LIKE \'image/%\'')[0]['c'] ?? 0);
+            return ['images' => $images, 'none' => $images, 'background' => 0, 'partial' => 0, 'full' => 0, 'marked' => 0, 'marked_without_alt' => 0];
+        }
         $f = '`' . self::FIELD . '`';
+        // ohne Alt-Text-Feld gibt es nichts zu zählen (und keine Abfrage auf eine fehlende Spalte)
+        $alt = self::altField();
+        $decorative = self::hasColumn(self::DECORATIVE_FIELD) ? ' AND COALESCE(`' . self::DECORATIVE_FIELD . '`, \'\') IN (\'\', \'0\', \'||\', \'|0|\')' : '';
+        $missingAlt = null === $alt
+            ? ' 0 AS marked_without_alt'
+            : ' SUM(' . $f . ' IN (\'background\', \'partial\', \'full\') AND COALESCE(`' . $alt . '`, \'\') = \'\'' . $decorative . ') AS marked_without_alt';
         $row = rex_sql::factory()->getArray(
             'SELECT COUNT(*) AS images,'
             . ' SUM(' . $f . ' = \'background\') AS background,'
             . ' SUM(' . $f . ' = \'partial\') AS partial,'
             . ' SUM(' . $f . ' = \'full\') AS full,'
-            . ' SUM(' . $f . ' IN (\'background\', \'partial\', \'full\') AND COALESCE(med_description, \'\') = \'\') AS marked_without_alt'
+            . $missingAlt
             . ' FROM ' . rex::getTable('media') . ' WHERE filetype LIKE \'image/%\'',
         )[0] ?? [];
         $n = static fn (string $key): int => (int) ($row[$key] ?? 0);

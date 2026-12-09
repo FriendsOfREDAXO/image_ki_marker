@@ -43,4 +43,8 @@ foreach (['background', 'text'] as $old) {
 }
 
 // Beim Installieren/Aktualisieren: Buster der bereits gekennzeichneten Bilder erneuern, damit Browser die neuen Bilder (mit aktuellem Label) laden.
+// Spaltenliste nach dem Anlegen des Feldes neu lesen (beim Update kann noch die alte Klasse ohne diese Methode geladen sein)
+if (method_exists(Marker::class, 'resetColumns')) {
+    Marker::resetColumns();
+}
 Marker::renewBusters();
