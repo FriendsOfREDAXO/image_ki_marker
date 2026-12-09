@@ -8,6 +8,7 @@ Alle wichtigen Änderungen am AddOn. Neueste Version zuerst.
 - **Eigene Farben** für Fläche und Schrift (Farbfeld oder Hex-Wert wie `#1d3557`, `#fff`). Der Kontrast nach WCAG wird beim Eingeben sofort angezeigt; Kombinationen unter 4,5 : 1 (AA) lassen sich nicht speichern, auch serverseitig nicht. Bei einer Deckkraft unter 90 % gibt es einen Warnhinweis.
 - Neue Seite **Ausgabebeispiel**: Bild über den Medienpool-Picker und einen Medientyp wählen und sehen, wie es mit dem Hinweis herauskommt. Es wird nichts gespeichert; gerendert wird in einem eigenen Temp-Cache.
 - Anleitung (Hilfe-Seite) und Changelog neu geschrieben.
+- Entwicklung: `composer.json` und `.php-cs-fixer.dist.php` (REDAXO-Code-Stil, `composer cs-dry` / `composer cs-fix`), GitHub-Workflow zum Veröffentlichen im REDAXO-Installer bei jedem Release.
 
 ### Geändert
 - **Umstellung auf die FriendsOfREDAXO-Konventionen:**

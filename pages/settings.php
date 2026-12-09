@@ -81,15 +81,14 @@ $schemeItems = [
 ];
 $curBg = Marker::customBackground();
 $curFg = Marker::customText();
-$colorField = static fn (string $name, string $label, string $val): string =>
-    '<label class="ikm-cf"><span>' . $label . '</span><input type="color" data-for="' . $name . '" value="' . $val . '" aria-label="' . $label . ' ' . Marker::msg('st_pick') . '">'
+$colorField = static fn (string $name, string $label, string $val): string => '<label class="ikm-cf"><span>' . $label . '</span><input type="color" data-for="' . $name . '" value="' . $val . '" aria-label="' . $label . ' ' . Marker::msg('st_pick') . '">'
     . '<input type="text" class="form-control" id="' . $name . '" name="' . $name . '" value="' . $val . '" maxlength="7" spellcheck="false" autocomplete="off"></label>';
 $customPanel = '<div class="ikm-custom" id="ikm-custom">'
     . $colorField('custom_bg', Marker::msg('st_bg'), $curBg) . $colorField('custom_fg', Marker::msg('st_fg'), $curFg)
     . '<div class="ikm-check" id="ikm-check" role="status" aria-live="polite"></div></div>';
 
 $rows = $row('fa-arrows', 'blue', Marker::msg('st_position'), Marker::msg('st_position_text'),
-        $seg('position', $esc(Marker::translated('pos', Marker::POSITIONS)), Marker::position(), 'ikm-grid2'))
+    $seg('position', $esc(Marker::translated('pos', Marker::POSITIONS)), Marker::position(), 'ikm-grid2'))
     . $row('fa-adjust', 'purple', Marker::msg('st_colors'), Marker::msg('st_colors_text'),
         $seg('scheme', $schemeItems, Marker::scheme(), 'ikm-stack') . $customPanel)
     . $row('fa-text-height', 'green', Marker::msg('st_size'), Marker::msg('st_size_text'),

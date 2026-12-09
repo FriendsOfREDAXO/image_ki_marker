@@ -1,0 +1,9 @@
+{
+  "require-dev": {
+    "redaxo/php-cs-fixer-config": "^2.13"
+  },
+  "scripts": {
+    "cs-dry": "php-cs-fixer fix -v --ansi --dry-run --diff --config=.php-cs-fixer.dist.php",
+    "cs-fix": "php-cs-fixer fix -v --ansi --config=.php-cs-fixer.dist.php"
+  }
+}

@@ -11,7 +11,7 @@ use FriendsOfRedaxo\ImageKiMarker\Marker;
 
 rex_media_manager::addEffect('rex_effect_ki_marker');
 
-if (rex::isBackend() && rex::getUser() === null) {
+if (rex::isBackend() && null === rex::getUser()) {
     return;
 }
 

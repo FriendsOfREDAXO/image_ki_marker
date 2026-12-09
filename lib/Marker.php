@@ -9,6 +9,8 @@ use rex_media_cache;
 use rex_media_manager;
 use rex_sql;
 
+use function count;
+
 /**
  * Hilfsfunktionen: Status eines Bildes, Label-Texte, Alt-Text.
  */
@@ -30,6 +32,34 @@ final class Marker
         'partial' => 'Mit KI verändert',
         'full' => 'KI-generiert',
     ];
+
+    public const POSITIONS = [
+        'bottom-right' => 'Unten rechts',
+        'bottom-left' => 'Unten links',
+        'top-right' => 'Oben rechts',
+        'top-left' => 'Oben links',
+    ];
+
+    /** Farbschemata: Fläche und Schrift gehören zusammen (immer gut lesbar). */
+    public const SCHEMES = [
+        'light' => 'Weiße Fläche, schwarze Schrift',
+        'dark' => 'Schwarze Fläche, weiße Schrift',
+        'custom' => 'Eigene Farben',
+    ];
+
+    /** Mindestkontrast (WCAG 2.2, AA für normalen Text). */
+    public const MIN_CONTRAST = 4.5;
+
+    /** Schriftgröße relativ zur Grundgröße (Einstellung). */
+    public const SIZES = [
+        'small' => 'Klein',
+        'normal' => 'Normal',
+        'large' => 'Groß',
+    ];
+    private const SIZE_FACTORS = ['small' => 0.8, 'normal' => 1.0, 'large' => 1.25];
+
+    /** Nur für die Seite „Ausgabebeispiel“: erzwingt einen Status, ohne die Datenbank zu ändern. */
+    public static ?string $previewStatus = null;
 
     public static function label(string $status): string
     {
@@ -57,9 +87,6 @@ final class Marker
         }
         return $out;
     }
-
-    /** Nur für die Seite „Ausgabebeispiel“: erzwingt einen Status, ohne die Datenbank zu ändern. */
-    public static ?string $previewStatus = null;
 
     /** Status einer Datei direkt aus der Datenbank (ohne Cache), „none“ wenn nichts gesetzt ist. */
     public static function statusOf(string $filename): string
@@ -116,13 +143,6 @@ final class Marker
         return count($files);
     }
 
-    public const POSITIONS = [
-        'bottom-right' => 'Unten rechts',
-        'bottom-left' => 'Unten links',
-        'top-right' => 'Oben rechts',
-        'top-left' => 'Oben links',
-    ];
-
     /** Position des Hinweises (Einstellung). */
     public static function position(): string
     {
@@ -135,16 +155,6 @@ final class Marker
     {
         return max(30, min(100, (int) rex_addon::get('image_ki_marker')->getConfig('opacity', 80)));
     }
-
-    /** Farbschemata: Fläche und Schrift gehören zusammen (immer gut lesbar). */
-    public const SCHEMES = [
-        'light' => 'Weiße Fläche, schwarze Schrift',
-        'dark' => 'Schwarze Fläche, weiße Schrift',
-        'custom' => 'Eigene Farben',
-    ];
-
-    /** Mindestkontrast (WCAG 2.2, AA für normalen Text). */
-    public const MIN_CONTRAST = 4.5;
 
     /** Farbwert als #rrggbb (klein geschrieben) oder null, wenn ungültig. Erlaubt auch #rgb und Eingabe ohne #. */
     public static function normalizeHex(string $value): ?string
@@ -208,14 +218,6 @@ final class Marker
         }
         return 'dark' === self::scheme() ? 'white' : 'black';
     }
-
-    /** Schriftgröße relativ zur Grundgröße (Einstellung). */
-    public const SIZES = [
-        'small' => 'Klein',
-        'normal' => 'Normal',
-        'large' => 'Groß',
-    ];
-    private const SIZE_FACTORS = ['small' => 0.8, 'normal' => 1.0, 'large' => 1.25];
 
     public static function size(): string
     {

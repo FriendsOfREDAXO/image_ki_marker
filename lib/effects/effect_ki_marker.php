@@ -1,5 +1,7 @@
 <?php
 
+use FriendsOfRedaxo\ImageKiMarker\Marker;
+
 /**
  * Media-Manager-Effekt: baut das Label („KI-generiert“ usw.) als Text in eine Bildecke ein.
  * Wird vom AddOn automatisch an alle Medientypen angehängt, wenn das Bild gekennzeichnet ist (siehe boot.php);
@@ -104,18 +106,18 @@ class rex_effect_ki_marker extends rex_effect_abstract
 
     public function getName()
     {
-        return \FriendsOfRedaxo\ImageKiMarker\Marker::msg('effect_name');
+        return Marker::msg('effect_name');
     }
 
     public function getParams()
     {
         return [
-            ['label' => \FriendsOfRedaxo\ImageKiMarker\Marker::msg('effect_text'), 'name' => 'label', 'type' => 'string'],
-            ['label' => \FriendsOfRedaxo\ImageKiMarker\Marker::msg('st_position'), 'name' => 'position', 'type' => 'select', 'options' => ['top-left', 'top-right', 'bottom-left', 'bottom-right'], 'default' => 'bottom-right'],
-            ['label' => \FriendsOfRedaxo\ImageKiMarker\Marker::msg('effect_alpha'), 'name' => 'alpha', 'type' => 'int', 'default' => 26],
-            ['label' => \FriendsOfRedaxo\ImageKiMarker\Marker::msg('effect_scale'), 'name' => 'scale', 'type' => 'string', 'default' => '1.0'],
-            ['label' => \FriendsOfRedaxo\ImageKiMarker\Marker::msg('st_bg'), 'name' => 'bg', 'type' => 'select', 'options' => ['white', 'black'], 'default' => 'white'],
-            ['label' => \FriendsOfRedaxo\ImageKiMarker\Marker::msg('st_fg'), 'name' => 'fg', 'type' => 'select', 'options' => ['black', 'white'], 'default' => 'black'],
+            ['label' => Marker::msg('effect_text'), 'name' => 'label', 'type' => 'string'],
+            ['label' => Marker::msg('st_position'), 'name' => 'position', 'type' => 'select', 'options' => ['top-left', 'top-right', 'bottom-left', 'bottom-right'], 'default' => 'bottom-right'],
+            ['label' => Marker::msg('effect_alpha'), 'name' => 'alpha', 'type' => 'int', 'default' => 26],
+            ['label' => Marker::msg('effect_scale'), 'name' => 'scale', 'type' => 'string', 'default' => '1.0'],
+            ['label' => Marker::msg('st_bg'), 'name' => 'bg', 'type' => 'select', 'options' => ['white', 'black'], 'default' => 'white'],
+            ['label' => Marker::msg('st_fg'), 'name' => 'fg', 'type' => 'select', 'options' => ['black', 'white'], 'default' => 'black'],
         ];
     }
 }
