@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.3] - 2026-12-09
+
+### Geändert
+- Backend im Stil des upkeep-Dashboards neu gestaltet: Übersicht mit Statusleiste und Kacheln, Einstellungen mit Segment-Auswahl, Schieberegler und Live-Vorschau, Wartung mit Aktionszeile.
+
 ## [1.2.2] - 2026-12-09
 
 ### Geändert

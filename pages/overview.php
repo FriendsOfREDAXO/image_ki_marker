@@ -10,30 +10,46 @@ $stats = Marker::stats();
 $images = max(1, $stats['images']);
 $pct = static fn (int $n): int => (int) round($n / $images * 100);
 
-// ---------------------------------------------------------------- Zahlen
-$rows = [
-    ['none', Marker::OPTIONS['none'], 'success', $stats['none']],
-    ['background', Marker::OPTIONS['background'], 'info', $stats['background']],
-    ['partial', Marker::OPTIONS['partial'], 'warning', $stats['partial']],
-    ['full', Marker::OPTIONS['full'], 'danger', $stats['full']],
-];
-$table = '<table class="table table-hover"><thead><tr><th>Kennzeichnung</th><th class="rex-table-number">Bilder</th><th class="rex-table-number">Anteil</th><th style="width:40%"></th></tr></thead><tbody>';
-foreach ($rows as [$key, $label, $class, $count]) {
-    $link = 'none' === $key ? '' : '<a href="' . rex_url::currentBackendPage(['status' => $key]) . '">' . rex_escape($label) . '</a>';
-    $table .= '<tr><td>' . ('' === $link ? rex_escape($label) : $link) . '</td><td class="rex-table-number">' . $count . '</td><td class="rex-table-number">' . $pct($count) . ' %</td>'
-        . '<td><div class="progress" style="margin:0"><div class="progress-bar progress-bar-' . $class . '" style="width:' . $pct($count) . '%"></div></div></td></tr>';
-}
-$table .= '</tbody></table>';
+// ---------------------------------------------------------------- Zahlen (Kacheln im Stil des upkeep-Dashboards)
+$missing = $stats['marked_without_alt'];
+$ok = 0 === $missing;
+$bannerTitle = $stats['marked'] . ' von ' . $stats['images'] . ' Bildern sind als KI gekennzeichnet';
+$bannerText = $ok
+    ? ($stats['marked'] > 0 ? 'Alle gekennzeichneten Bilder haben eine Beschreibung (Alt-Text).' : 'Aktuell ist kein Bild als KI-Bild gekennzeichnet.')
+    : $missing . ' gekennzeichnete(s) Bild(er) ohne Beschreibung (Alt-Text) – bitte im Medienpool ergänzen.';
 
-$summary = '<div class="row">'
-    . '<div class="col-sm-4"><h3 style="margin-top:0">' . $stats['images'] . '</h3><p>Bilder im Medienpool</p></div>'
-    . '<div class="col-sm-4"><h3 style="margin-top:0">' . $stats['marked'] . '</h3><p>mit KI-Hinweis gekennzeichnet (' . $pct($stats['marked']) . ' %)</p></div>'
-    . '<div class="col-sm-4"><h3 style="margin-top:0">' . $stats['marked_without_alt'] . '</h3><p>gekennzeichnet, aber ohne Beschreibung (Alt-Text)</p></div>'
-    . '</div>';
+$tile = static function (string $icon, string $color, string $title, int $count, string $sub, int $percent, string $link = '', string $linkText = 'Anzeigen'): string {
+    return '<div class="ikm-card"><div class="ikm-card-head"><span class="ikm-icon ikm-' . $color . '"><i class="rex-icon ' . $icon . '"></i></span><strong>' . rex_escape($title) . '</strong></div>'
+        . '<div class="ikm-big">' . $count . ' <small>' . rex_escape($sub) . '</small></div>'
+        . '<div class="ikm-bar"><span class="ikm-' . $color . '" style="width:' . $percent . '%"></span></div>'
+        . '<div class="ikm-foot"><span>' . $percent . ' % der Bilder</span>' . ('' === $link ? '' : '<a href="' . $link . '">' . $linkText . '</a>') . '</div></div>';
+};
+
+$cards = $tile('fa-image', 'green', Marker::OPTIONS['none'], $stats['none'], 'Bilder', $pct($stats['none']))
+    . $tile('fa-picture-o', 'blue', Marker::OPTIONS['background'], $stats['background'], 'Bilder', $pct($stats['background']), rex_url::currentBackendPage(['status' => 'background']))
+    . $tile('fa-magic', 'orange', Marker::OPTIONS['partial'], $stats['partial'], 'Bilder', $pct($stats['partial']), rex_url::currentBackendPage(['status' => 'partial']))
+    . $tile('fa-flag', 'red', Marker::OPTIONS['full'], $stats['full'], 'Bilder', $pct($stats['full']), rex_url::currentBackendPage(['status' => 'full']));
+
+$summary = '<style>
+.ikm-banner{display:flex;align-items:center;gap:16px;padding:16px 20px;margin-bottom:16px;border:1px solid rgba(128,128,128,.25);border-radius:6px;background:rgba(128,128,128,.08)}
+.ikm-banner .ikm-icon{width:44px;height:44px;font-size:20px}
+.ikm-banner strong{display:block;font-size:18px}
+.ikm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin-bottom:20px}
+.ikm-card{padding:16px;border:1px solid rgba(128,128,128,.25);border-radius:6px;background:rgba(128,128,128,.08)}
+.ikm-card-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ikm-icon{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:6px;color:#fff;flex:none}
+.ikm-big{font-size:28px;line-height:1.2;margin-bottom:8px}.ikm-big small{font-size:13px;opacity:.7}
+.ikm-bar{height:6px;border-radius:3px;background:rgba(128,128,128,.25);overflow:hidden}.ikm-bar span{display:block;height:100%}
+.ikm-foot{display:flex;justify-content:space-between;margin-top:10px;font-size:12px;opacity:.9}
+.ikm-green{background:#3f8f4f}.ikm-blue{background:#2f6fd0}.ikm-orange{background:#c97a1c}.ikm-red{background:#c0443c}
+</style>'
+    . '<div class="ikm-banner"><span class="ikm-icon ' . ($ok ? 'ikm-green' : 'ikm-orange') . '"><i class="rex-icon ' . ($ok ? 'fa-check' : 'fa-exclamation-triangle') . '"></i></span>'
+    . '<div><strong>' . rex_escape($bannerTitle) . '</strong>' . rex_escape($bannerText) . '</div></div>'
+    . '<div class="ikm-grid">' . $cards . '</div>';
 
 $fragment = new rex_fragment();
-$fragment->setVar('title', 'Zahlen', false);
-$fragment->setVar('body', $summary . $table, false);
+$fragment->setVar('title', 'Übersicht', false);
+$fragment->setVar('body', $summary, false);
 echo $fragment->parse('core/page/section.php');
 
 // ---------------------------------------------------------------- Liste
