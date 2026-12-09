@@ -7,7 +7,7 @@
  *  3. Beim Speichern im Medienpool wird der Alt-Text (Feld med_description) um den Label-Text ergänzt.
  */
 
-use ImageKiMarker\Marker;
+use FriendsOfRedaxo\ImageKiMarker\Marker;
 
 rex_media_manager::addEffect('rex_effect_ki_marker');
 

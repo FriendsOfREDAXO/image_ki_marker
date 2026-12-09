@@ -1,9 +1,32 @@
 # Changelog
 
+Alle wichtigen Änderungen am AddOn. Neueste Version zuerst.
+
+## [1.2.4] - 2026-12-09
+
+### Neu
+- **Eigene Farben** für Fläche und Schrift (Farbfeld oder Hex-Wert wie `#1d3557`, `#fff`). Der Kontrast nach WCAG wird beim Eingeben sofort angezeigt; Kombinationen unter 4,5 : 1 (AA) lassen sich nicht speichern, auch serverseitig nicht. Bei einer Deckkraft unter 90 % gibt es einen Warnhinweis.
+- Neue Seite **Ausgabebeispiel**: Bild über den Medienpool-Picker und einen Medientyp wählen und sehen, wie es mit dem Hinweis herauskommt. Es wird nichts gespeichert; gerendert wird in einem eigenen Temp-Cache.
+- Anleitung (Hilfe-Seite) und Changelog neu geschrieben.
+
+### Geändert
+- **Umstellung auf die FriendsOfREDAXO-Konventionen:**
+  - Namespace `FriendsOfRedaxo\ImageKiMarker`, Lizenz und Autor „Friends Of REDAXO“, `supportpage` auf das FOR-Repository.
+  - Eigenes Recht `image_ki_marker[]` statt „nur Admin“ (Admins haben es automatisch).
+  - Alle Backend-Texte in Sprachdateien: `de_de` und `en_gb`. Die Hinweistexte im Bild bleiben bewusst deutsch.
+  - Neue `update.php` und `installer_ignore` in der `package.yml`; README mit Autor, Projekt-Lead und Credits.
+- Ausgabebeispiel: ohne Bildauswahl wird ein mitgeliefertes Beispielbild gezeigt (nicht im Medienpool) statt eines zufälligen Bildes der Website.
+- Hilfe: eigene Unterseiten **Anleitung**, **Changelog** und **Lizenz**.
+- Ausgabebeispiel: Bilder in Originalgröße; sind sie größer als der Anzeigebereich, öffnet ein Klick das Bild in Originalgröße in einem Fenster (Lightbox). Hinweis als Segment-Auswahl, Medientyp als durchsuchbare Auswahl mit „Bitte wählen“ (kein „Alle Medientypen“ mehr), Anzeige beim Ändern.
+- Einstellungen: Position, Farben und Größe als Segment-Auswahl, Deckkraft als Schieberegler, Speichern-Button rechts.
+- Übersicht: die vier Kacheln sind gleich breit (je ein Viertel; auf Tablets zwei, auf Smartphones eine pro Zeile).
+- Wartung: die Erklärung steht immer sichtbar und größer unter der Aktion.
+- Die Prozentangabe neben dem Deckkraft-Regler ist auf dunklem Backend lesbar.
+
 ## [1.2.3] - 2026-12-09
 
 ### Geändert
-- Backend im Stil des upkeep-Dashboards neu gestaltet: Übersicht mit Statusleiste und Kacheln, Einstellungen mit Segment-Auswahl, Schieberegler und Live-Vorschau, Wartung mit Aktionszeile.
+- Backend im Stil des upkeep-Dashboards neu gestaltet: Übersicht mit Statusleiste und Kacheln, Einstellungen mit Live-Vorschau, Wartung mit Aktionszeile.
 
 ## [1.2.2] - 2026-12-09
 
@@ -14,32 +37,34 @@
 
 ### Geändert
 - Keine Ausnahmen mehr: Auch Bilder unter 320 × 160 px und alle Medientypen (auch Backend-Vorschauen wie rex_*, focuspoint_media_detail, mediaplace_thumb, consent_manager_thumbnail) bekommen den Hinweis.
-- Sehr kleine Bilder: Schrift wird verkleinert, damit der Hinweis in die Bildbreite passt.
+- Sehr kleine Bilder: Die Schrift wird verkleinert, damit der Hinweis in die Bildbreite passt.
 
 ## [1.2.0] - 2026-12-01
 
 ### Neu
-- Schriftgröße ab 1000 px Bildbreite konstant (Referenz base_1000); zwischen 400 und 1000 px wird übergeblendet.
 - Einstellung „Größe“ (Klein 80 %, Normal 100 %, Groß 125 %; Standard Normal).
-- Einstellungen: Farben des Hinweises als eine Auswahl (weiße Fläche mit schwarzer Schrift oder schwarze Fläche mit weißer Schrift).
+- Farben des Hinweises als eine Auswahl: weiße Fläche mit schwarzer Schrift oder schwarze Fläche mit weißer Schrift.
+
+### Geändert
+- Schriftgröße ab 1000 px Bildbreite konstant; zwischen 400 und 1000 px wird übergeblendet.
 
 ## [1.1.0] - 2026-12-01
 
 ### Neu
-- Backend-Bereich „KI-Kennzeichnung“ mit Unterseiten Übersicht, Einstellungen, Wartung und Hilfe.
-- Übersicht: Zahl der Bilder im Medienpool, Zahl und Anteil je Kennzeichnung, gekennzeichnete Bilder ohne Beschreibung; Liste der gekennzeichneten Bilder (Vorschau, Datei mit Link in den Medienpool, Kennzeichnung, Alt-Text, Änderungsdatum) mit Filter je Kennzeichnung.
-- Einstellungen: Position (4 Ecken) und Deckkraft des Hinweises. Beim Speichern werden die Bild-Adressen der gekennzeichneten Bilder automatisch erneuert.
+- Backend-Bereich mit den Seiten Übersicht, Einstellungen, Wartung und Hilfe.
+- Übersicht: Zahl der Bilder, Zahl und Anteil je Kennzeichnung, gekennzeichnete Bilder ohne Alt-Text, Liste der gekennzeichneten Bilder (Vorschau, Link in den Medienpool, Filter je Kennzeichnung).
+- Einstellungen: Position (vier Ecken) und Deckkraft. Beim Speichern werden die Bild-Adressen der gekennzeichneten Bilder automatisch erneuert.
 - LICENSE (MIT), README und Hilfe-Seite im Backend.
 
 ### Geändert
-- Hinweis standardmäßig mit 80 % Deckkraft (leicht durchscheinend).
+- Der Hinweis hat standardmäßig 80 % Deckkraft (leicht durchscheinend).
 
 ## [1.0.0] - 2026-12-01
 
 ### Neu
-- Medienpool-Feld „KI-Kennzeichnung“ (`med_ki_status`) mit den Werten „Nicht notwendig“, „Hintergrund KI-generiert“, „Teilweise mit KI verändert“, „Vollständig KI-generiert“.
-- Media-Manager-Effekt `ki_marker`: baut den deutschen Hinweis als Text in eine Bildecke ein. Er wird automatisch ans Ende der Effektkette jedes Medientyps gehängt (auch bei Typen ohne eigene Effekte) und bleibt so beim Herunterladen des ausgelieferten Bildes erhalten. Gestaltung wie das ©-Badge: bündig in der Ecke, helle Fläche, dunkle Schrift; Schriftgröße richtet sich nach der Breite des fertigen Bildes.
-- Alt-Text (`med_description`) wird beim Speichern im Medienpool automatisch um den Hinweis ergänzt, ersetzt oder entfernt.
-- Media-Manager-Cache der Datei wird beim Speichern geleert; Buster der gekennzeichneten Bilder werden bei Installation/Update erneuert.
-- Wartungsseite mit Knopf „Bild-URLs erneuern (Buster)“.
-- Schrift: auf dem Server vorhandene serifenlose Fettschrift, sonst mitgelieferte DejaVu Sans Bold.
+- Medienpool-Feld „KI-Kennzeichnung“ (`med_ki_status`) mit „Nicht notwendig“, „Hintergrund KI-generiert“, „Teilweise mit KI verändert“ und „Vollständig KI-generiert“.
+- Media-Manager-Effekt `ki_marker`: baut den deutschen Hinweis als Text in eine Bildecke ein. Er hängt automatisch am Ende der Effektkette jedes Medientyps, auch bei Typen ohne eigene Effekte, und bleibt beim Herunterladen des ausgelieferten Bildes erhalten. Gestaltung wie das ©-Badge; die Schriftgröße richtet sich nach der Breite des fertigen Bildes.
+- Der Alt-Text (`med_description`) wird beim Speichern im Medienpool automatisch um den Hinweis ergänzt, ersetzt oder entfernt.
+- Der Media-Manager-Cache der Datei wird beim Speichern geleert; die Buster der gekennzeichneten Bilder werden bei Installation und Update erneuert.
+- Wartungsseite mit dem Knopf „Bild-URLs erneuern (Buster)“.
+- Schrift: eine auf dem Server vorhandene serifenlose Fettschrift, sonst die mitgelieferte DejaVu Sans Bold.

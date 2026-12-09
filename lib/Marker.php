@@ -1,9 +1,10 @@
 <?php
 
-namespace ImageKiMarker;
+namespace FriendsOfRedaxo\ImageKiMarker;
 
 use rex;
 use rex_addon;
+use rex_i18n;
 use rex_media_cache;
 use rex_media_manager;
 use rex_sql;
@@ -35,9 +36,37 @@ final class Marker
         return self::LABELS[$status] ?? '';
     }
 
+    /** Übersetzter Text des Backends (Schlüssel ohne Präfix). */
+    public static function msg(string $key, string ...$params): string
+    {
+        return rex_i18n::msg('image_ki_marker_' . $key, ...$params);
+    }
+
+    /** Übersetzte Bezeichnung einer Kennzeichnung (none|background|partial|full) für das Backend. */
+    public static function optionLabel(string $status): string
+    {
+        return self::msg('option_' . $status);
+    }
+
+    /** @param array<string, string> $items @return array<string, string> Schlüssel => übersetzte Bezeichnung (Gruppe: pos, scheme, size) */
+    public static function translated(string $group, array $items): array
+    {
+        $out = [];
+        foreach ($items as $key => $unused) {
+            $out[$key] = self::msg($group . '_' . $key);
+        }
+        return $out;
+    }
+
+    /** Nur für die Seite „Ausgabebeispiel“: erzwingt einen Status, ohne die Datenbank zu ändern. */
+    public static ?string $previewStatus = null;
+
     /** Status einer Datei direkt aus der Datenbank (ohne Cache), „none“ wenn nichts gesetzt ist. */
     public static function statusOf(string $filename): string
     {
+        if (null !== self::$previewStatus) {
+            return self::$previewStatus;
+        }
         $rows = rex_sql::factory()->getArray('SELECT `' . self::FIELD . '` AS s FROM ' . rex::getTable('media') . ' WHERE filename = ? LIMIT 1', [$filename]);
         $s = (string) ($rows[0]['s'] ?? 'none');
         return isset(self::LABELS[$s]) ? $s : 'none';
@@ -111,7 +140,49 @@ final class Marker
     public const SCHEMES = [
         'light' => 'Weiße Fläche, schwarze Schrift',
         'dark' => 'Schwarze Fläche, weiße Schrift',
+        'custom' => 'Eigene Farben',
     ];
+
+    /** Mindestkontrast (WCAG 2.2, AA für normalen Text). */
+    public const MIN_CONTRAST = 4.5;
+
+    /** Farbwert als #rrggbb (klein geschrieben) oder null, wenn ungültig. Erlaubt auch #rgb und Eingabe ohne #. */
+    public static function normalizeHex(string $value): ?string
+    {
+        $v = ltrim(trim($value), '#');
+        if (preg_match('/^[0-9a-fA-F]{3}$/', $v)) {
+            $v = $v[0] . $v[0] . $v[1] . $v[1] . $v[2] . $v[2];
+        }
+        return preg_match('/^[0-9a-fA-F]{6}$/', $v) ? '#' . strtolower($v) : null;
+    }
+
+    /** Kontrastverhältnis zweier #rrggbb-Farben nach WCAG (1:1 bis 21:1). */
+    public static function contrast(string $a, string $b): float
+    {
+        $lum = static function (string $hex): float {
+            $l = 0.0;
+            foreach ([[0.2126, 1], [0.7152, 3], [0.0722, 5]] as [$weight, $pos]) {
+                $c = hexdec(substr($hex, $pos, 2)) / 255;
+                $l += $weight * ($c <= 0.03928 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4);
+            }
+            return $l;
+        };
+        $la = $lum($a);
+        $lb = $lum($b);
+        return (max($la, $lb) + 0.05) / (min($la, $lb) + 0.05);
+    }
+
+    /** Eigene Flächenfarbe (Einstellung), Standard Weiß. */
+    public static function customBackground(): string
+    {
+        return self::normalizeHex((string) rex_addon::get('image_ki_marker')->getConfig('custom_bg', '#ffffff')) ?? '#ffffff';
+    }
+
+    /** Eigene Schriftfarbe (Einstellung), Standard Schwarz. */
+    public static function customText(): string
+    {
+        return self::normalizeHex((string) rex_addon::get('image_ki_marker')->getConfig('custom_fg', '#000000')) ?? '#000000';
+    }
 
     /** Farbschema (Einstellung). */
     public static function scheme(): string
@@ -120,15 +191,21 @@ final class Marker
         return isset(self::SCHEMES[$c]) ? $c : 'light';
     }
 
-    /** Hintergrund des Hinweises: white | black (aus dem Farbschema). */
+    /** Hintergrund des Hinweises: white | black | #rrggbb (aus dem Farbschema). */
     public static function background(): string
     {
+        if ('custom' === self::scheme()) {
+            return self::customBackground();
+        }
         return 'dark' === self::scheme() ? 'black' : 'white';
     }
 
-    /** Textfarbe des Hinweises: black | white (aus dem Farbschema). */
+    /** Textfarbe des Hinweises: black | white | #rrggbb (aus dem Farbschema). */
     public static function textColor(): string
     {
+        if ('custom' === self::scheme()) {
+            return self::customText();
+        }
         return 'dark' === self::scheme() ? 'white' : 'black';
     }
 

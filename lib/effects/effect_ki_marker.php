@@ -59,8 +59,12 @@ class rex_effect_ki_marker extends rex_effect_abstract
         // Farben aus den Einstellungen: Fläche weiß (wie --bkk-grau-hell) oder schwarz, Schrift schwarz (Tinte der Website) oder weiß; Deckkraft über Alpha
         $light = [248, 248, 248];
         $dark = [20, 20, 20];
-        $bgRgb = 'black' === ($this->params['bg'] ?? 'white') ? $dark : $light;
-        $fgRgb = 'white' === ($this->params['fg'] ?? 'black') ? [255, 255, 255] : [45, 45, 45];
+        $hex = static function (mixed $v): ?array {
+            $v = (string) $v;
+            return preg_match('/^#[0-9a-f]{6}$/i', $v) ? [hexdec(substr($v, 1, 2)), hexdec(substr($v, 3, 2)), hexdec(substr($v, 5, 2))] : null;
+        };
+        $bgRgb = $hex($this->params['bg'] ?? '') ?? ('black' === ($this->params['bg'] ?? 'white') ? $dark : $light);
+        $fgRgb = $hex($this->params['fg'] ?? '') ?? ('white' === ($this->params['fg'] ?? 'black') ? [255, 255, 255] : [45, 45, 45]);
         $bg = imagecolorallocatealpha($img, $bgRgb[0], $bgRgb[1], $bgRgb[2], max(0, min(127, (int) ($this->params['alpha'] ?? 26))));
         $fg = imagecolorallocate($img, $fgRgb[0], $fgRgb[1], $fgRgb[2]);
         imagefilledrectangle($img, $x, $y, $x + $bw - 1, $y + $bh - 1, $bg);
@@ -100,18 +104,18 @@ class rex_effect_ki_marker extends rex_effect_abstract
 
     public function getName()
     {
-        return 'KI-Marker (Label im Bild)';
+        return \FriendsOfRedaxo\ImageKiMarker\Marker::msg('effect_name');
     }
 
     public function getParams()
     {
         return [
-            ['label' => 'Text', 'name' => 'label', 'type' => 'string'],
-            ['label' => 'Position', 'name' => 'position', 'type' => 'select', 'options' => ['top-left', 'top-right', 'bottom-left', 'bottom-right'], 'default' => 'bottom-right'],
-            ['label' => 'Alpha (0 = deckend, 127 = durchsichtig)', 'name' => 'alpha', 'type' => 'int', 'default' => 26],
-            ['label' => 'Größenfaktor', 'name' => 'scale', 'type' => 'string', 'default' => '1.0'],
-            ['label' => 'Fläche', 'name' => 'bg', 'type' => 'select', 'options' => ['white', 'black'], 'default' => 'white'],
-            ['label' => 'Schrift', 'name' => 'fg', 'type' => 'select', 'options' => ['black', 'white'], 'default' => 'black'],
+            ['label' => \FriendsOfRedaxo\ImageKiMarker\Marker::msg('effect_text'), 'name' => 'label', 'type' => 'string'],
+            ['label' => \FriendsOfRedaxo\ImageKiMarker\Marker::msg('st_position'), 'name' => 'position', 'type' => 'select', 'options' => ['top-left', 'top-right', 'bottom-left', 'bottom-right'], 'default' => 'bottom-right'],
+            ['label' => \FriendsOfRedaxo\ImageKiMarker\Marker::msg('effect_alpha'), 'name' => 'alpha', 'type' => 'int', 'default' => 26],
+            ['label' => \FriendsOfRedaxo\ImageKiMarker\Marker::msg('effect_scale'), 'name' => 'scale', 'type' => 'string', 'default' => '1.0'],
+            ['label' => \FriendsOfRedaxo\ImageKiMarker\Marker::msg('st_bg'), 'name' => 'bg', 'type' => 'select', 'options' => ['white', 'black'], 'default' => 'white'],
+            ['label' => \FriendsOfRedaxo\ImageKiMarker\Marker::msg('st_fg'), 'name' => 'fg', 'type' => 'select', 'options' => ['black', 'white'], 'default' => 'black'],
         ];
     }
 }

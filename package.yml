@@ -1,7 +1,8 @@
 package: image_ki_marker
-version: '1.2.3'
-author: 'getaweb'
-supportpage: ''
+version: '1.2.4'
+author: 'Friends Of REDAXO'
+supportpage: https://github.com/FriendsOfREDAXO/image_ki_marker
+perm: image_ki_marker[]
 
 requires:
     redaxo: '^5.15.0'
@@ -16,11 +17,14 @@ requires:
 page:
     title: 'translate:image_ki_marker_title'
     icon: rex-icon fa-flag
-    perm: admin
+    perm: image_ki_marker[]
     subpages:
         overview:
             title: 'translate:image_ki_marker_overview'
             icon: rex-icon fa-th-list
+        preview:
+            title: 'translate:image_ki_marker_preview'
+            icon: rex-icon fa-eye
         settings:
             title: 'translate:image_ki_marker_settings'
             icon: rex-icon fa-sliders
@@ -30,11 +34,29 @@ page:
         help:
             title: 'translate:image_ki_marker_help'
             icon: rex-icon fa-book
-            subPath: README.md
             itemClass: pull-right
+            subpages:
+                readme:
+                    title: 'translate:image_ki_marker_help_readme'
+                    icon: rex-icon fa-book
+                    subPath: README.md
+                changelog:
+                    title: 'translate:image_ki_marker_help_changelog'
+                    icon: rex-icon fa-list-ul
+                    subPath: CHANGELOG.md
+                license:
+                    title: 'translate:image_ki_marker_help_license'
+                    icon: rex-icon fa-balance-scale
+                    subPath: LICENSE.md
 
 default_config:
     position: bottom-right
     opacity: 80
     scheme: light
     size: normal
+
+installer_ignore:
+    - .git
+    - .github
+    - .gitignore
+    - .DS_Store

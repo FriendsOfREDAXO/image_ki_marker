@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 getaweb
+Copyright (c) 2026 Friends Of REDAXO
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -20,4 +20,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Mitgelieferte Schrift: DejaVu Sans Bold (assets/fonts/DejaVuSans-Bold.ttf), Lizenz siehe assets/fonts/LICENSE-DejaVu.txt.
+---
+
+Ausgenommen ist der Ordner `assets/fonts/`: Die mitgelieferte Schrift DejaVu Sans Bold steht unter ihrer eigenen Lizenz (Bitstream Vera / DejaVu), siehe `assets/fonts/LICENSE-DejaVu.txt`.
+
+Excluded is the folder `assets/fonts/`: the bundled font DejaVu Sans Bold is licensed under its own license (Bitstream Vera / DejaVu), see `assets/fonts/LICENSE-DejaVu.txt`.
