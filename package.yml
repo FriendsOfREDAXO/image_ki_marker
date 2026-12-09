@@ -1,5 +1,5 @@
 package: image_ki_marker
-version: '1.2.4'
+version: '1.2.5'
 author: 'Friends Of REDAXO'
 supportpage: https://github.com/FriendsOfREDAXO/image_ki_marker
 perm: image_ki_marker[]

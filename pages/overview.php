@@ -8,7 +8,8 @@ use FriendsOfRedaxo\ImageKiMarker\Marker;
 
 $stats = Marker::stats();
 $images = max(1, $stats['images']);
-$pct = static fn (int $n): int => (int) round($n / $images * 100);
+// Anteil in Prozent; ein einzelnes Bild unter Tausenden soll nicht als „0 %“ erscheinen
+$pct = static fn (int $n): int => $n > 0 ? max(1, (int) round($n / $images * 100)) : 0;
 
 // ---------------------------------------------------------------- Zahlen (Kacheln im Stil des upkeep-Dashboards)
 $missing = $stats['marked_without_alt'];
@@ -18,11 +19,12 @@ $bannerText = $ok
     ? ($stats['marked'] > 0 ? Marker::msg('ov_banner_ok') : Marker::msg('ov_banner_none'))
     : Marker::msg('ov_banner_missing', (string) $missing);
 
-$tile = static function (string $icon, string $color, string $title, int $count, string $sub, int $percent, string $link = ''): string {
+$tile = static function (string $icon, string $color, string $title, int $count, string $sub, int $percent, string $link = '') use ($images): string {
+    $shown = $count > 0 && $count * 100 < $images ? '< 1' : (string) $percent;
     return '<div class="ikm-card"><div class="ikm-card-head"><span class="ikm-icon ikm-' . $color . '"><i class="rex-icon ' . $icon . '"></i></span><strong>' . rex_escape($title) . '</strong></div>'
         . '<div class="ikm-big">' . $count . ' <small>' . rex_escape($sub) . '</small></div>'
         . '<div class="ikm-bar"><span class="ikm-' . $color . '" style="width:' . $percent . '%"></span></div>'
-        . '<div class="ikm-foot"><span>' . Marker::msg('ov_percent', (string) $percent) . '</span>' . ('' === $link ? '' : '<a href="' . $link . '">' . Marker::msg('ov_show') . '</a>') . '</div></div>';
+        . '<div class="ikm-foot"><span>' . Marker::msg('ov_percent', $shown) . '</span>' . ('' === $link ? '' : '<a href="' . $link . '">' . Marker::msg('ov_show') . '</a>') . '</div></div>';
 };
 
 $cards = $tile('fa-image', 'green', Marker::optionLabel('none'), $stats['none'], Marker::msg('ov_images'), $pct($stats['none']))
@@ -94,7 +96,16 @@ $list->setColumnFormat('filename', 'custom', static function ($params) {
 });
 $list->setColumnLabel('title', Marker::msg('ov_col_title'));
 $list->setColumnLabel('ki', Marker::msg('ov_col_marking'));
-$list->setColumnFormat('ki', 'custom', static fn ($params) => rex_escape(Marker::LABELS[(string) $params['list']->getValue('ki')] ?? false ? Marker::optionLabel((string) $params['list']->getValue('ki')) : ''));
+$list->setColumnFormat('ki', 'custom', static function ($params) {
+    $l = $params['list'];
+    $ki = (string) $l->getValue('ki');
+    $out = isset(Marker::LABELS[$ki]) ? rex_escape(Marker::optionLabel($ki)) : '';
+    // SVG und andere Formate ohne GD-Unterstützung: Hinweis nur im Alt-Text, nicht im Bild
+    if ('' !== $out && !Marker::canMark((string) $l->getValue('filename'))) {
+        $out .= '<br><small class="text-warning"><i class="rex-icon fa-exclamation-triangle"></i> ' . Marker::msg('ov_alt_only') . '</small>';
+    }
+    return $out;
+});
 $list->setColumnLabel('med_description', Marker::msg('ov_col_alt'));
 $list->setColumnFormat('med_description', 'custom', static function ($params) {
     $t = (string) $params['list']->getValue('med_description');

@@ -11,6 +11,8 @@ use rex_sql;
 
 use function count;
 
+use const PATHINFO_EXTENSION;
+
 /**
  * Hilfsfunktionen: Status eines Bildes, Label-Texte, Alt-Text.
  */
@@ -237,21 +239,53 @@ final class Marker
     }
 
     /**
-     * Zahlen für die Übersicht.
+     * Zahlen für die Übersicht, in einer einzigen Abfrage über alle Bilder des Medienpools.
+     * Alles, was keine gültige Kennzeichnung hat (leer, NULL, unbekannt), zählt als „Nicht notwendig“.
      * @return array{images:int,none:int,background:int,partial:int,full:int,marked:int,marked_without_alt:int}
      */
     public static function stats(): array
     {
-        $table = rex::getTable('media');
-        $sql = rex_sql::factory();
-        $images = (int) ($sql->getArray('SELECT COUNT(*) AS c FROM ' . $table . ' WHERE filetype LIKE \'image/%\'')[0]['c'] ?? 0);
-        $by = ['none' => 0, 'background' => 0, 'partial' => 0, 'full' => 0];
-        foreach ($sql->getArray('SELECT `' . self::FIELD . '` AS s, COUNT(*) AS c FROM ' . $table . ' WHERE filetype LIKE \'image/%\' GROUP BY `' . self::FIELD . '`') as $r) {
-            $key = isset($by[(string) $r['s']]) ? (string) $r['s'] : 'none';
-            $by[$key] += (int) $r['c'];
-        }
-        $marked = $by['background'] + $by['partial'] + $by['full'];
-        $noAlt = (int) ($sql->getArray('SELECT COUNT(*) AS c FROM ' . $table . ' WHERE `' . self::FIELD . '` IN (\'background\', \'partial\', \'full\') AND (med_description IS NULL OR med_description = \'\')')[0]['c'] ?? 0);
-        return ['images' => $images] + $by + ['marked' => $marked, 'marked_without_alt' => $noAlt];
+        $f = '`' . self::FIELD . '`';
+        $row = rex_sql::factory()->getArray(
+            'SELECT COUNT(*) AS images,'
+            . ' SUM(' . $f . ' = \'background\') AS background,'
+            . ' SUM(' . $f . ' = \'partial\') AS partial,'
+            . ' SUM(' . $f . ' = \'full\') AS full,'
+            . ' SUM(' . $f . ' IN (\'background\', \'partial\', \'full\') AND COALESCE(med_description, \'\') = \'\') AS marked_without_alt'
+            . ' FROM ' . rex::getTable('media') . ' WHERE filetype LIKE \'image/%\'',
+        )[0] ?? [];
+        $n = static fn (string $key): int => (int) ($row[$key] ?? 0);
+        $marked = $n('background') + $n('partial') + $n('full');
+
+        return [
+            'images' => $n('images'),
+            'none' => $n('images') - $marked,
+            'background' => $n('background'),
+            'partial' => $n('partial'),
+            'full' => $n('full'),
+            'marked' => $marked,
+            'marked_without_alt' => $n('marked_without_alt'),
+        ];
+    }
+
+    /**
+     * Kann der Hinweis in diese Datei eingezeichnet werden? Nur Rasterformate, die GD lesen kann.
+     * SVG und andere Formate werden unverändert ausgeliefert (sonst liefert der Media Manager gar kein Bild mehr);
+     * der Alt-Text bekommt den Hinweis trotzdem.
+     */
+    public static function canMark(string $filename): bool
+    {
+        $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+        $types = imagetypes();
+
+        return match ($ext) {
+            'jpg', 'jpeg', 'jpe', 'pjpeg' => (bool) ($types & IMG_JPG),
+            'png' => (bool) ($types & IMG_PNG),
+            'gif' => (bool) ($types & IMG_GIF),
+            'webp' => (bool) ($types & IMG_WEBP),
+            'avif' => (bool) ($types & IMG_AVIF),
+            'bmp' => (bool) ($types & IMG_BMP),
+            default => false,
+        };
     }
 }
