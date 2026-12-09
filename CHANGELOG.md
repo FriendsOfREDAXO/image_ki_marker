@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.2.2] - 2026-12-09
+
+### Geändert
+- Menü- und Seitentitel heißen jetzt „Bilder: KI-Kennzeichnung“, damit klar ist, dass es um Bilder geht.
+
 ## [1.2.1] - 2026-12-02
 
 ### Geändert
