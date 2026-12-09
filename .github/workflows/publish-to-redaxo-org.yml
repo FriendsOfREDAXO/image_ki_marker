@@ -6,6 +6,10 @@ on:
     types:
       - published
 
+# Nur Lesezugriff auf den Code (für checkout); die Übertragung zu REDAXO.org läuft über eigene Secrets
+permissions:
+  contents: read
+
 jobs:
   redaxo_publish:
     runs-on: ubuntu-latest
