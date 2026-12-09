@@ -2,6 +2,17 @@
 
 Alle wichtigen Änderungen am AddOn. Neueste Version zuerst.
 
+## [1.2.5] - 2026-12-09
+
+### Behoben
+- **SVG-Bilder wurden nicht mehr ausgeliefert**, sobald sie gekennzeichnet waren: Der Media Manager antwortete mit 404, auch in Medientypen, die SVGs sonst unverändert durchreichen. Der Hinweis wird jetzt nur in Rasterformate eingezeichnet, die GD verarbeiten kann (JPEG, PNG, GIF, WebP, AVIF, BMP). Andere Formate werden unverändert ausgeliefert; der Alt-Text bekommt den Hinweis weiterhin.
+- Übersicht: Ein einzelnes gekennzeichnetes Bild unter Tausenden erschien als „0 % der Bilder“. Jetzt steht dort „< 1 %“.
+- Einstellungen: Fehlte die Größe im Formular, wurde „Klein“ statt des Standards „Normal“ gespeichert.
+
+### Geändert
+- Übersicht: Die Zahlen kommen aus einer einzigen Abfrage statt aus drei Abfragen und einer Schleife. „Ohne Alt-Text“ zählt jetzt wie die übrigen Zahlen nur Bilder.
+- Übersicht: Gekennzeichnete Dateien, in die kein Hinweis eingezeichnet werden kann (z. B. SVG), sind in der Liste markiert („nur im Alt-Text“).
+
 ## [1.2.4] - 2026-12-09
 
 ### Neu

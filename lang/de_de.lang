@@ -34,6 +34,7 @@ image_ki_marker_ov_col_title = Titel
 image_ki_marker_ov_col_marking = Kennzeichnung
 image_ki_marker_ov_col_alt = Beschreibung (Alt-Text)
 image_ki_marker_ov_missing = fehlt
+image_ki_marker_ov_alt_only = nur im Alt-Text (Format kann nicht beschriftet werden)
 image_ki_marker_ov_col_changed = Geändert
 image_ki_marker_ov_list_title = Gekennzeichnete Bilder
 image_ki_marker_mt_done = {0} gekennzeichnete(s) Bild(er) erneuert. Besucher laden diese Bilder jetzt neu; der Media-Manager-Cache wurde geleert.

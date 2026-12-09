@@ -34,6 +34,7 @@ image_ki_marker_ov_col_title = Title
 image_ki_marker_ov_col_marking = Marking
 image_ki_marker_ov_col_alt = Description (alt text)
 image_ki_marker_ov_missing = missing
+image_ki_marker_ov_alt_only = alt text only (format cannot be labelled)
 image_ki_marker_ov_col_changed = Changed
 image_ki_marker_ov_list_title = Marked images
 image_ki_marker_mt_done = {0} marked image(s) renewed. Visitors will reload these images; the Media Manager cache was cleared.

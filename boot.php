@@ -27,7 +27,7 @@ rex_extension::register('MEDIA_MANAGER_INIT', static function (rex_extension_poi
 // (Die Registrierung muss hier direkt erfolgen: der Media Manager liefert Bilder schon bei PACKAGES_INCLUDED aus.)
 rex_extension::register('MEDIA_MANAGER_FILTERSET', static function (rex_extension_point $ep) use (&$currentFile) {
     $set = $ep->getSubject();
-    if ('' === $currentFile || !is_array($set)) {
+    if ('' === $currentFile || !is_array($set) || !Marker::canMark($currentFile)) {
         return $set;
     }
     $label = Marker::label(Marker::statusOf($currentFile));

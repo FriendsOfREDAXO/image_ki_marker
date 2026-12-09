@@ -17,7 +17,7 @@ if (rex_post('save', 'bool')) {
     } else {
         $pos = rex_post('position', 'string', 'bottom-right');
         $scheme = rex_post('scheme', 'string', 'light');
-        $size = rex_post('size', 'string', 'small');
+        $size = rex_post('size', 'string', 'normal');
         $scheme = isset(Marker::SCHEMES[$scheme]) ? $scheme : 'light';
         $customBg = Marker::normalizeHex(rex_post('custom_bg', 'string', ''));
         $customFg = Marker::normalizeHex(rex_post('custom_fg', 'string', ''));
@@ -32,7 +32,7 @@ if (rex_post('save', 'bool')) {
         if ('' !== $error) {
             $message = rex_view::error($error);
         } else {
-            $addon->setConfig('size', isset(Marker::SIZES[$size]) ? $size : 'small');
+            $addon->setConfig('size', isset(Marker::SIZES[$size]) ? $size : 'normal');
             $addon->setConfig('position', isset(Marker::POSITIONS[$pos]) ? $pos : 'bottom-right');
             $addon->setConfig('opacity', max(30, min(100, rex_post('opacity', 'int', 80))));
             $addon->setConfig('scheme', $scheme);
