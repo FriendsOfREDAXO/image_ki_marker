@@ -2,6 +2,8 @@
 
 Bilder im Medienpool, die mit KI erstellt oder verändert wurden, bekommen einen deutschen Hinweis **direkt im Bild**. Der Alt-Text wird automatisch passend ergänzt.
 
+> **Wichtig: Der Hinweis funktioniert nur bei Bildern, die über den Media Manager (Medientypen/Effekte) ausgeliefert werden**, also unter `/media/<Typ>/<Datei>`. Bilder, die direkt aus `/media/<Datei>` kommen, bleiben ohne Hinweis. In Templates und Modulen müssen Bilder deshalb mit einem Medientyp eingebunden werden.
+
 ## So funktioniert es
 
 1. Im **Medienpool** beim Bild das Feld **KI-Kennzeichnung** wählen und speichern.
@@ -64,7 +66,7 @@ Der Knopf **Bild-URLs erneuern (Buster)** setzt das Änderungsdatum aller gekenn
 ## Gut zu wissen
 
 - **Browser-Cache:** Der Media Manager liefert Bilder ein Jahr lang als „unveränderlich“ aus. Die Adresse ändert sich nur über `?buster=…`, das aus dem Änderungsdatum der Datei entsteht. Beim Ändern der Kennzeichnung, beim Speichern der Einstellungen und beim Installieren oder Aktualisieren wird das automatisch erneuert.
-- **Nur Media-Manager-Bilder:** Der Hinweis erscheint bei Bildern unter `/media/<Typ>/<Datei>`. Die Originaldatei unter `/media/<Datei>` bleibt ohne Hinweis.
+- **Nur Media-Manager-Bilder:** Der Hinweis erscheint nur bei Bildern unter `/media/<Typ>/<Datei>`. Die Originaldatei unter `/media/<Datei>` bleibt ohne Hinweis. Der Effekt `ki_marker` hängt sich automatisch an jeden Medientyp, ein eigener Eintrag im Medientyp ist nicht nötig.
 - **Feste Texte:** Die drei Hinweistexte lassen sich nicht ändern, weil sie auch im Alt-Text stehen und dort wiedererkannt werden müssen.
 - **Kleine Bilder:** Es gibt keine Ausnahmen. Auch kleine Bilder und Backend-Vorschauen bekommen den Hinweis, bei sehr kleinen wird die Schrift verkleinert, damit er in die Bildbreite passt.
 - **Schrift:** Das AddOn nutzt eine auf dem Server vorhandene serifenlose Fettschrift (Liberation Sans, Nimbus Sans, DejaVu Sans oder Arial). Gibt es keine, kommt die mitgelieferte DejaVu Sans Bold zum Einsatz (`assets/fonts/LICENSE-DejaVu.txt`).
