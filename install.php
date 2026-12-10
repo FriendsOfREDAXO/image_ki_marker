@@ -2,6 +2,12 @@
 
 use FriendsOfRedaxo\ImageKiMarker\Marker;
 
+// Beim Update aus Version 1.2.0–1.2.3 läuft diese Datei im Ordner „.new.image_ki_marker“, dessen Klassen noch nicht
+// automatisch geladen werden (und die alte Version kennt den Namespace erst ab 1.2.4). Die Klasse daher bei Bedarf direkt laden.
+if (!class_exists(Marker::class, false)) {
+    require_once __DIR__ . '/lib/Marker.php';
+}
+
 /**
  * Legt das Medienpool-Feld „KI-Kennzeichnung“ (med_ki_status) an, falls es noch fehlt.
  * Das Feld bleibt bei der Deinstallation erhalten (die Angaben an den Bildern gehen nicht verloren).

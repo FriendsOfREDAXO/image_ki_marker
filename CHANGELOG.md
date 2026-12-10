@@ -2,6 +2,11 @@
 
 Alle wichtigen Änderungen am AddOn. Neueste Version zuerst.
 
+## [1.2.6] - 2026-12-10
+
+### Behoben
+- **Update aus Version 1.2.0 bis 1.2.3 brach ab** mit „Class `FriendsOfRedaxo\ImageKiMarker\Marker` not found“ (`install.php`). Die Klasse hat seit 1.2.4 einen neuen Namespace, und beim Update läuft die neue `install.php` im Ordner `.new.image_ki_marker`, dessen Klassen noch nicht automatisch geladen werden. Die `install.php` lädt die Klasse jetzt bei Bedarf selbst. Updates ab 1.2.4 waren nicht betroffen.
+
 ## [1.2.5] - 2026-12-09
 
 ### Neu
